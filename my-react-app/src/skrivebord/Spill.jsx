@@ -1,9 +1,15 @@
 //et av mine første prosjekter :)
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import './Spill.css'
 
 function Spill({ gameMode }) {
   const canvasRef = useRef(null)
+  const historyRef = useRef([])
+  const aiTimeoutRef = useRef(null)
+  const undoTimeoutRef = useRef(null)
+  const undoBusyRef = useRef(false)
+  const undoActionRef = useRef(null)
+  const [canUndo, setCanUndo] = useState(false)
 
   useEffect(function () {
     const canvas = canvasRef.current
@@ -69,6 +75,28 @@ function Spill({ gameMode }) {
     let store_firkanter_tatt_x = []
     let win_on_last = false
     let bytte = true
+
+    function saveSnapshot() {
+      return {
+        canvas: canvas.toDataURL(),
+        put_overalt,
+        liten_rute_nr_prev,
+        store_firkanter_tatt: [...store_firkanter_tatt],
+        all_moves_list: [...all_moves_list],
+        liste_over_trekk_X_brett: liste_over_trekk_X_brett.map((move) => [...move]),
+        liste_over_trekk_O_brett: liste_over_trekk_O_brett.map((move) => [...move]),
+        liste_over_alle_trekk: liste_over_alle_trekk.map((move) => [...move]),
+        store_firkanter_tatt_o: [...store_firkanter_tatt_o],
+        store_firkanter_tatt_x: [...store_firkanter_tatt_x],
+        win_on_last,
+        bytte
+      }
+    }
+
+    function pushSnapshot() {
+      historyRef.current.push(saveSnapshot())
+      setCanUndo(historyRef.current.length > 1)
+    }
 
     function liten_firkant_nr() {
       const x_click = mouse.x
@@ -565,11 +593,12 @@ function Spill({ gameMode }) {
       tegn_X_O()
       red_squere(liten.liten_rute_x, liten.liten_rute_y)
       tre_paa_rad(bytte)
+      pushSnapshot()
       if(seier(store_firkanter_tatt_x) === false && seier(store_firkanter_tatt_o) === false){
         if (gameMode === 'singleplayer') {
-          setTimeout(() => {
+          aiTimeoutRef.current = setTimeout(() => {
             randomMove()
-            console.log("randommove")
+            aiTimeoutRef.current = null
           }, 500)
         }
       }
@@ -589,6 +618,7 @@ function Spill({ gameMode }) {
           tegn_X_O()
           red_squere(liten.liten_rute_x, liten.liten_rute_y)
           tre_paa_rad(bytte)
+          pushSnapshot()
 
           break
         }
@@ -597,21 +627,91 @@ function Spill({ gameMode }) {
 
     canvas.addEventListener('pointerdown', handlePointerDown)
 
+    function restoreSnapshot(snapshot) {
+      put_overalt = snapshot.put_overalt
+      liten_rute_nr_prev = snapshot.liten_rute_nr_prev
+      store_firkanter_tatt = [...snapshot.store_firkanter_tatt]
+      all_moves_list = [...snapshot.all_moves_list]
+      liste_over_trekk_X_brett = snapshot.liste_over_trekk_X_brett.map((move) => [...move])
+      liste_over_trekk_O_brett = snapshot.liste_over_trekk_O_brett.map((move) => [...move])
+      liste_over_alle_trekk = snapshot.liste_over_alle_trekk.map((move) => [...move])
+      store_firkanter_tatt_o = [...snapshot.store_firkanter_tatt_o]
+      store_firkanter_tatt_x = [...snapshot.store_firkanter_tatt_x]
+      win_on_last = snapshot.win_on_last
+      bytte = snapshot.bytte
+
+      const restoredImage = new Image()
+      restoredImage.onload = function () {
+        c.clearRect(0, 0, canvas.width, canvas.height)
+        c.drawImage(restoredImage, 0, 0, canvas.width, canvas.height)
+      }
+      restoredImage.src = snapshot.canvas
+    }
+
+    undoActionRef.current = function undoMove() {
+      if (undoBusyRef.current || historyRef.current.length <= 1) {
+        return
+      }
+
+      undoBusyRef.current = true
+
+      if (aiTimeoutRef.current) {
+        clearTimeout(aiTimeoutRef.current)
+        aiTimeoutRef.current = null
+      }
+
+      if (gameMode === 'singleplayer' && historyRef.current.length >= 3) {
+        setCanUndo(false)
+
+        historyRef.current.pop()
+        restoreSnapshot(historyRef.current[historyRef.current.length - 1])
+
+        undoTimeoutRef.current = setTimeout(() => {
+          if (historyRef.current.length > 1) {
+            historyRef.current.pop()
+            restoreSnapshot(historyRef.current[historyRef.current.length - 1])
+          }
+
+          undoTimeoutRef.current = null
+          undoBusyRef.current = false
+          setCanUndo(historyRef.current.length > 1)
+        }, 200)
+        return
+      }
+
+      historyRef.current.pop()
+      restoreSnapshot(historyRef.current[historyRef.current.length - 1])
+
+      undoBusyRef.current = false
+      setCanUndo(historyRef.current.length > 1)
+    }
+
     function handleResize() {
-      inner_firkant = window.innerWidth < 600 ? 70 : 100
+      inner_firkant = window.innerWidth < 600 ? 90 : 100
       innerst_firkant = inner_firkant / 3
 
       canvas.width = inner_firkant * 3
       canvas.height = inner_firkant * 3
 
       tegn_brett()
+      historyRef.current = [saveSnapshot()]
+      setCanUndo(false)
     }
 
     window.addEventListener('resize', handleResize)
 
+    historyRef.current = [saveSnapshot()]
+
     return function () {
       canvas.removeEventListener('pointerdown', handlePointerDown)
       window.removeEventListener('resize', handleResize)
+      undoActionRef.current = null
+      if (aiTimeoutRef.current) {
+        clearTimeout(aiTimeoutRef.current)
+      }
+      if (undoTimeoutRef.current) {
+        clearTimeout(undoTimeoutRef.current)
+      }
     }
   }, [])
 
@@ -620,6 +720,17 @@ function Spill({ gameMode }) {
       <h1>Super 3 på rad ✖️⭕</h1>
 
       <canvas ref={canvasRef} id="board"></canvas>
+
+      <div className="spill-controls">
+        <button
+          type="button"
+          className="undo-button"
+          disabled={!canUndo}
+          onClick={() => undoActionRef.current?.()}
+        >
+          ↶ Angre
+        </button>
+      </div>
 
       <h2>
         <a

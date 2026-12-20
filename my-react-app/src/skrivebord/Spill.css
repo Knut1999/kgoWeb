@@ -44,6 +44,33 @@ body {
   cursor: pointer;
 }
 
+.spill-controls {
+  display: flex;
+  justify-content: center;
+  margin-top: 10px;
+}
+
+.undo-button {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 8px 16px;
+  border: 2px solid;
+  border-color: white #404040 #404040 white;
+  background: #c0c0c0;
+  color: #111;
+  font: bold 14px Arial, sans-serif;
+  touch-action: manipulation;
+}
+
+.undo-button:active:not(:disabled) {
+  border-color: #404040 white white #404040;
+}
+
+.undo-button:disabled {
+  color: #777;
+  opacity: 0.75;
+}
+
 @media (max-width: 600px) {
   .spill h1 {
     font-size: 10px;
