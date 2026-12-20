@@ -798,12 +798,13 @@ body {
   }
 
   .desktop-icons {
-    width: 128px;
+    width: min(190px, 100%);
+    height: calc(100% - 64px);
     max-height: calc(100% - 64px);
     padding: 8px;
     display: grid;
     grid-template-rows: repeat(auto-fill, 68px);
-    grid-auto-columns: 60px;
+    grid-auto-columns: 82px;
     grid-auto-flow: column;
     gap: 8px;
     overflow-x: auto;
@@ -813,6 +814,7 @@ body {
   }
 
   .desktop-icon {
+    width: 100%;
     min-height: 68px;
     display: flex;
     flex-direction: column;
@@ -842,11 +844,12 @@ body {
 
   .desktop-icons {
     width: 160px;
+    height: calc(100% - 64px);
     max-height: calc(100% - 64px);
     padding: 10px;
     display: grid;
     grid-template-rows: repeat(auto-fill, 72px);
-    grid-auto-columns: 70px;
+    grid-auto-columns: 82px;
     grid-auto-flow: column;
     gap: 10px;
     overflow-x: auto;
@@ -856,6 +859,7 @@ body {
   }
 
   .desktop-icon {
+    width: 100%;
     min-height: 72px;
     display: flex;
     flex-direction: column;
@@ -893,16 +897,19 @@ body {
   }
 
   .desktop-icons {
-    width: 160px;
+    width: min(286px, calc(100vw - 24px));
+    height: calc(100% - 56px);
     max-height: calc(100% - 56px);
     padding: 6px;
+    display: grid;
     grid-template-rows: repeat(auto-fill, minmax(60px, 72px));
-    grid-auto-columns: 70px;
+    grid-auto-columns: 82px;
     grid-auto-flow: column;
     gap: 6px 8px;
   }
 
   .desktop-icon {
+    width: 100%;
     min-height: 60px;
   }
 
@@ -936,7 +943,6 @@ body {
 @media (orientation: landscape) and (min-width: 601px) and (max-width: 1024px) {
   .desktop-icons {
     max-height: calc(100% - 56px);
-    grid-template-rows: repeat(5, 72px);
   }
 }
 
