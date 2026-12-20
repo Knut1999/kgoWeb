@@ -1,7 +1,7 @@
 import './Skrivebord.css'
 import Spill from './Spill'
 import Documents from './Documents'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 
 function Skrivebord() {
@@ -14,6 +14,7 @@ function Skrivebord() {
   const [trashOpen, setTrashOpen] = useState(false)
   const [contactOpen, setContactOpen] = useState(false)
   const [settingsOpen, setSettingsOpen] = useState(false)
+  const [gameFullscreen, setGameFullscreen] = useState(false)
   const [wallpaper, setWallpaper] = useState('/lisWallpaper.webp')
 
   const wallpapers = [
@@ -33,6 +34,29 @@ function Skrivebord() {
   const openKnips = () => {
     window.open('https://knips.knutonsoyen.no/', '_blank', 'noopener,noreferrer')
   }
+
+  const toggleGameFullscreen = async () => {
+    const gameWindow = document.querySelector('.game-window')
+
+    try {
+      if (!document.fullscreenElement) {
+        await gameWindow?.requestFullscreen()
+      } else {
+        await document.exitFullscreen()
+      }
+    } catch {
+      setGameFullscreen((isFullscreen) => !isFullscreen)
+    }
+  }
+
+  useEffect(() => {
+    const handleFullscreenChange = () => {
+      setGameFullscreen(Boolean(document.fullscreenElement))
+    }
+
+    document.addEventListener('fullscreenchange', handleFullscreenChange)
+    return () => document.removeEventListener('fullscreenchange', handleFullscreenChange)
+  }, [])
 
   return (
     <div className="monitor">
@@ -104,18 +128,29 @@ function Skrivebord() {
         </div>
 
         {spillOpen && (
-          <div className="game-window">
+          <div className={`game-window${gameFullscreen ? ' game-fullscreen' : ''}`}>
             <div className="game-titlebar">
               <span>Ultimate Tic-Tac-Toe</span>
 
-              <button
-                onClick={() => {
-                  setSpillOpen(false)
-                  setGameMode(null)
-                }}
-              >
-                ×
-              </button>
+              <div className="game-titlebar-actions">
+                <button
+                  type="button"
+                  aria-label={gameFullscreen ? 'Exit fullscreen' : 'Enter fullscreen'}
+                  onClick={toggleGameFullscreen}
+                >
+                  {gameFullscreen ? '▣' : '□'}
+                </button>
+
+                <button
+                  onClick={() => {
+                    setSpillOpen(false)
+                    setGameMode(null)
+                    setGameFullscreen(false)
+                  }}
+                >
+                  ×
+                </button>
+              </div>
             </div>
 
             <div className="game-content">

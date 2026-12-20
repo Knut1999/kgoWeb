@@ -672,6 +672,36 @@ body {
   font-weight: bold;
 }
 
+.game-titlebar-actions {
+  display: flex;
+  align-items: flex-start;
+  gap: 3px;
+  height: 24px;
+}
+
+.game-titlebar-actions button {
+  position: relative;
+  top: -3px;
+  line-height: 18px;
+}
+
+.game-window.game-fullscreen {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  max-height: none;
+  transform: none;
+  border: 0;
+  z-index: 100;
+}
+
+.game-window.game-fullscreen .game-content {
+  height: calc(100% - 30px);
+  overflow-y: auto;
+}
+
 .game-content {
   height: calc(100% - 30px);
 

@@ -25,6 +25,8 @@ body {
 }
 
 #board {
+  width: min(var(--board-size, 300px), 92vw, 72vh);
+  height: min(var(--board-size, 300px), 92vw, 72vh);
   background-color: rgb(255, 255, 255);
   border: 1px solid black;
   display: block;
@@ -42,6 +44,20 @@ body {
 
 .controls label {
   cursor: pointer;
+}
+
+.board-size-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 8px;
+  font: bold 12px Arial, sans-serif;
+}
+
+.board-size-controls input {
+  width: min(220px, 55vw);
+  touch-action: pan-x;
 }
 
 .spill-controls {

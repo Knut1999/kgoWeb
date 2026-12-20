@@ -10,6 +10,19 @@ function Spill({ gameMode }) {
   const undoBusyRef = useRef(false)
   const undoActionRef = useRef(null)
   const [canUndo, setCanUndo] = useState(false)
+  const [isFullscreen, setIsFullscreen] = useState(false)
+  const [boardSize, setBoardSize] = useState(window.innerWidth < 600 ? 270 : 300)
+
+  useEffect(function () {
+    const handleFullscreenChange = () => {
+      setIsFullscreen(Boolean(document.fullscreenElement))
+    }
+
+    document.addEventListener('fullscreenchange', handleFullscreenChange)
+    handleFullscreenChange()
+
+    return () => document.removeEventListener('fullscreenchange', handleFullscreenChange)
+  }, [])
 
   useEffect(function () {
     const canvas = canvasRef.current
@@ -719,7 +732,26 @@ function Spill({ gameMode }) {
     <main className="spill">
       <h1>Super 3 på rad ✖️⭕</h1>
 
-      <canvas ref={canvasRef} id="board"></canvas>
+      <canvas
+        ref={canvasRef}
+        id="board"
+        style={{ '--board-size': `${boardSize}px` }}
+      ></canvas>
+
+      {isFullscreen && (
+        <div className="board-size-controls">
+          <label htmlFor="board-size">Brettstørrelse</label>
+          <input
+            id="board-size"
+            type="range"
+            min="240"
+            max="720"
+            step="10"
+            value={boardSize}
+            onChange={(event) => setBoardSize(Number(event.target.value))}
+          />
+        </div>
+      )}
 
       <div className="spill-controls">
         <button
