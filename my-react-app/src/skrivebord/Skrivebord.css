@@ -87,6 +87,7 @@ body {
   z-index: 2;
 
   padding: 15px;
+  left: 12px;
 
   display: flex;
   flex-direction: column;
@@ -97,6 +98,9 @@ body {
 }
 
 .desktop-icon {
+  width: 82px;
+  min-height: 82px;
+  padding: 4px 2px;
   color: white;
 
   text-align: center;
@@ -110,13 +114,22 @@ body {
 }
 
 .desktop-icon-image {
-  font-size: 38px;
-
-  margin-bottom: 4px;
+  width: 58px;
+  height: 58px;
+  margin: 0 auto 4px;
+  display: grid;
+  place-items: center;
+  font-size: 46px;
 }
 
 .desktop-icon:hover {
+  border: 1px dotted white;
   background: rgba(0, 0, 128, 0.5);
+}
+
+.desktop-icon:active {
+  border: 1px dotted white;
+  background: rgba(0, 0, 128, 0.75);
 }
 
 /* =========================
@@ -950,5 +963,18 @@ body {
 
   .start-menu {
     bottom: 79px;
+  }
+}
+
+@media (min-width: 1025px) {
+  .desktop-icon {
+    width: 82px;
+    min-height: 82px;
+  }
+
+  .desktop-icon-image {
+    width: 58px;
+    height: 58px;
+    font-size: 46px;
   }
 }
