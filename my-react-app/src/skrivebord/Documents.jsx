@@ -92,6 +92,24 @@ function Documents({ onClose, isTrash = false }) {
                 <span className="document-file-icon">✉️</span>
                 <span>om-meg.txt</span>
               </button>
+
+              <button
+                className={selectedDocument === 'busbidder' ? 'document-file selected' : 'document-file'}
+                type="button"
+                onClick={() => setSelectedDocument('busbidder')}
+              >
+                <span className="document-file-icon">🚌</span>
+                <span>Busbidder.url</span>
+              </button>
+
+              <button
+                className={selectedDocument === 'knips' ? 'document-file selected' : 'document-file'}
+                type="button"
+                onClick={() => setSelectedDocument('knips')}
+              >
+                <span className="document-file-icon">📷</span>
+                <span>Knips.url</span>
+              </button>
             </>
           )}
         </aside>
@@ -125,6 +143,64 @@ function Documents({ onClose, isTrash = false }) {
               <p className="document-signature">
                 Hilsen<br />{LETTER_CONTENT.signature}
               </p>
+            </div>
+          )}
+
+          {selectedDocument === 'busbidder' && (
+            <div className="document-page busbidder-page">
+              <div className="busbidder-heading">
+                <span className="busbidder-icon" aria-hidden="true">🚌</span>
+                <h2>Busbidder</h2>
+              </div>
+              <p>
+                BusBidder Spain er et objektorientert eksamensprosjekt fra OsloMet.
+                Applikasjonen sammenligner bussreiser til reisemål i Spania og rangerer tilbudene
+                etter pris, tid og brukerens prioriteter.
+              </p>
+              <div className="busbidder-links">
+                <a
+                  className="busbidder-link"
+                  href="https://busbidder.knutonsoyen.no/"
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  Åpne Busbidder
+                </a>
+                <a
+                  className="busbidder-link"
+                  href="https://github.com/Knut1999/ACIT4420EXAM-2"
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  Se på GitHub
+                </a>
+              </div>
+            </div>
+          )}
+
+          {selectedDocument === 'knips' && (
+            <div className="document-page knips-page">
+              <div className="busbidder-heading">
+                <span className="busbidder-icon" aria-hidden="true">📷</span>
+                <h2>Knips</h2>
+              </div>
+              <p>
+                Knips er en privat billedatabase der du kan lage grupper og samle bilder
+                på ett sted. Tjenesten lagrer bildene på Knuts Raspberry Pi.
+              </p>
+              <p>
+                Ikke last opp bilder som skal være private eller anonyme.
+              </p>
+              <div className="busbidder-links">
+                <a
+                  className="busbidder-link"
+                  href="https://knips.knutonsoyen.no/"
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  Åpne Knips
+                </a>
+              </div>
             </div>
           )}
 

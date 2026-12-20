@@ -26,6 +26,14 @@ function Skrivebord() {
     window.open('https://www.google.com', '_blank', 'noopener,noreferrer')
   }
 
+  const openBusbidder = () => {
+    window.open('https://busbidder.knutonsoyen.no/', '_blank', 'noopener,noreferrer')
+  }
+
+  const openKnips = () => {
+    window.open('https://knips.knutonsoyen.no/', '_blank', 'noopener,noreferrer')
+  }
+
   return (
     <div className="monitor">
       <div className="screen">
@@ -60,6 +68,16 @@ function Skrivebord() {
           >
             <div className="desktop-icon-image">📁</div>
             <span>Mine dokumenter</span>
+          </div>
+
+          <div className="desktop-icon" onClick={openBusbidder}>
+            <div className="desktop-icon-image">🚌</div>
+            <span>Busbidder</span>
+          </div>
+
+          <div className="desktop-icon" onClick={openKnips}>
+            <div className="desktop-icon-image">📷</div>
+            <span>Knips</span>
           </div>
 
           <div className="desktop-icon" onClick={openInternetExplorer}>

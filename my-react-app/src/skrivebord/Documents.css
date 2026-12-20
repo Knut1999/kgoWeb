@@ -149,6 +149,40 @@
   border-color: #8da8c4;
 }
 
+@media (min-width: 621px) and (max-width: 1024px) {
+  .documents-window {
+    top: 44px;
+    width: min(720px, calc(100% - 32px));
+    height: min(520px, calc(100% - 104px));
+  }
+
+  .documents-list {
+    width: 210px;
+  }
+
+  .document-file {
+    min-height: 44px;
+  }
+
+  .document-preview {
+    padding: 14px;
+  }
+}
+
+@media (pointer: coarse) {
+  .document-file,
+  .documents-titlebar button,
+  .busbidder-link {
+    min-height: 44px;
+    touch-action: manipulation;
+  }
+
+  .busbidder-link {
+    display: inline-flex;
+    align-items: center;
+  }
+}
+
 @media (max-width: 620px) {
   .documents-window {
     top: 12px;
@@ -247,4 +281,40 @@
 .document-signature {
   margin-top: 28px !important;
   font-style: italic;
+}
+
+.busbidder-heading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.busbidder-heading h2 {
+  margin: 0;
+}
+
+.busbidder-icon {
+  font-size: 38px;
+}
+
+.busbidder-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.busbidder-link {
+  display: inline-block;
+  padding: 9px 12px;
+  border: 2px solid;
+  border-color: white #404040 #404040 white;
+  background: #c0c0c0;
+  color: #111;
+  font: bold 14px Arial, sans-serif;
+  text-decoration: none;
+}
+
+.busbidder-link:active {
+  border-color: #404040 white white #404040;
 }
