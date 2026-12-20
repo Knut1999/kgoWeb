@@ -1,8 +1,9 @@
 //et av mine første prosjekter :)
 import { useEffect, useRef, useState } from 'react'
 import './Spill.css'
+import { findBestMove as findStrongMove, getRandomMove } from './UltimateTicTacToeAI'
 
-function Spill({ gameMode }) {
+function Spill({ gameMode, aiDifficulty = 'medium' }) {
   const canvasRef = useRef(null)
   const historyRef = useRef([])
   const aiTimeoutRef = useRef(null)
@@ -303,6 +304,7 @@ function Spill({ gameMode }) {
       c.font = `${fontSizeSmall}px Verdana`
 
       if (bytte === true) {
+        c.fillStyle = '#155EEF'
         c.fillText(
           'X',
           x_position,
@@ -313,6 +315,7 @@ function Spill({ gameMode }) {
 
         bytte = false
       } else {
+        c.fillStyle = '#B45309'
         c.fillText(
           'O',
           x_position,
@@ -433,9 +436,9 @@ function Spill({ gameMode }) {
 
           const fontSizeBig = 4.1 * innerst_firkant
           c.font = `${fontSizeBig}px Verdana`
-          c.fillStyle = 'black'
 
           if (true_false === true) {
+            c.fillStyle = '#D97706'
             c.fillText(
               'O',
               win_mål_x,
@@ -459,6 +462,7 @@ function Spill({ gameMode }) {
               }
             }
           } else {
+            c.fillStyle = '#155EEF'
             c.fillText(
               'X',
               win_mål_x,
@@ -610,31 +614,47 @@ function Spill({ gameMode }) {
       if(seier(store_firkanter_tatt_x) === false && seier(store_firkanter_tatt_o) === false){
         if (gameMode === 'singleplayer') {
           aiTimeoutRef.current = setTimeout(() => {
-            randomMove()
+            makeAIMove()
             aiTimeoutRef.current = null
           }, 500)
         }
       }
     }
 
-    function randomMove() {
-      while (true) {
-        mouse.x = Math.random() * canvas.width
-        mouse.y = Math.random() * canvas.height
+    function makeAIMove() {
+      const xMoves = liste_over_trekk_X_brett
+      const oMoves = liste_over_trekk_O_brett
+      const nextBoard = !store_firkanter_tatt.includes(liten_rute_nr_prev)
+        ? liten_rute_nr_prev
+        : null
 
-        const stor_rute_nr = Stor_firkant_nr()
-        const riktig = riktig_firkant(stor_rute_nr)
+      let chosenMove
 
-        if (riktig) {
-          const liten = liten_firkant_nr()
+      if (aiDifficulty === 'easy') {
+        chosenMove = getRandomMove({ xMoves, oMoves, nextBoard })
+      } else {
+        chosenMove = findStrongMove({ xMoves, oMoves, nextBoard, difficulty: aiDifficulty })
+      }
 
-          tegn_X_O()
-          red_squere(liten.liten_rute_x, liten.liten_rute_y)
-          tre_paa_rad(bytte)
-          pushSnapshot()
+      if (!chosenMove) return
 
-          break
-        }
+      const boardColumn = (chosenMove.boardNumber - 1) % 3
+      const boardRow = Math.floor((chosenMove.boardNumber - 1) / 3)
+      const cellColumn = (chosenMove.cellNumber - 1) % 3
+      const cellRow = Math.floor((chosenMove.cellNumber - 1) / 3)
+
+      mouse.x = (boardColumn * 3 + cellColumn) * innerst_firkant + innerst_firkant / 2
+      mouse.y = (boardRow * 3 + cellRow) * innerst_firkant + innerst_firkant / 2
+
+      const stor_rute_nr = Stor_firkant_nr()
+      const riktig = riktig_firkant(stor_rute_nr)
+
+      if (riktig) {
+        const liten = liten_firkant_nr()
+        tegn_X_O()
+        red_squere(liten.liten_rute_x, liten.liten_rute_y)
+        tre_paa_rad(bytte)
+        pushSnapshot()
       }
     }
 
@@ -699,16 +719,35 @@ function Spill({ gameMode }) {
       setCanUndo(historyRef.current.length > 1)
     }
 
+    let resizeTimeout = null
+
     function handleResize() {
-      inner_firkant = window.innerWidth < 600 ? 90 : 100
-      innerst_firkant = inner_firkant / 3
+      if (resizeTimeout) {
+        clearTimeout(resizeTimeout)
+      }
 
-      canvas.width = inner_firkant * 3
-      canvas.height = inner_firkant * 3
+      resizeTimeout = setTimeout(() => {
+        const previousCanvas = canvas.toDataURL()
+        const previousHistory = historyRef.current
 
-      tegn_brett()
-      historyRef.current = [saveSnapshot()]
-      setCanUndo(false)
+        inner_firkant = window.innerWidth < 600 ? 90 : 100
+        innerst_firkant = inner_firkant / 3
+
+        canvas.width = inner_firkant * 3
+        canvas.height = inner_firkant * 3
+        tegn_brett()
+
+        const restoredImage = new Image()
+        restoredImage.onload = function () {
+          c.clearRect(0, 0, canvas.width, canvas.height)
+          c.drawImage(restoredImage, 0, 0, canvas.width, canvas.height)
+          historyRef.current = previousHistory
+          setCanUndo(previousHistory.length > 1)
+        }
+        restoredImage.src = previousCanvas
+
+        setBoardSize(window.innerWidth < 600 ? 270 : 300)
+      }, 120)
     }
 
     window.addEventListener('resize', handleResize)
@@ -718,6 +757,9 @@ function Spill({ gameMode }) {
     return function () {
       canvas.removeEventListener('pointerdown', handlePointerDown)
       window.removeEventListener('resize', handleResize)
+      if (resizeTimeout) {
+        clearTimeout(resizeTimeout)
+      }
       undoActionRef.current = null
       if (aiTimeoutRef.current) {
         clearTimeout(aiTimeoutRef.current)

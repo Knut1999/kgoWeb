@@ -1,5 +1,5 @@
 import './Skrivebord.css'
-import Spill from './Spill'
+import Spill from './Spill/Spill'
 import Documents from './Documents'
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
@@ -8,6 +8,7 @@ function Skrivebord() {
   const navigate = useNavigate()
   const [spillOpen, setSpillOpen] = useState(false)
   const [gameMode, setGameMode] = useState(null)
+  const [aiDifficulty, setAiDifficulty] = useState('medium')
   const [startMenuOpen, setStartMenuOpen] = useState(false)
   const [computerOpen, setComputerOpen] = useState(false)
   const [documentsOpen, setDocumentsOpen] = useState(false)
@@ -158,16 +159,34 @@ function Skrivebord() {
                 <div className="game-menu">
                   <h2>Ultimate Tic-Tac-Toe</h2>
 
-                  <button onClick={() => setGameMode('singleplayer')}>
-                    Singleplayer
-                  </button>
+                  <div className="difficulty-menu">
+                    <strong>Singleplayer vanskelighet</strong>
+                    <button onClick={() => {
+                      setAiDifficulty('easy')
+                      setGameMode('singleplayer')
+                    }}>
+                      Lett
+                    </button>
+                    <button onClick={() => {
+                      setAiDifficulty('medium')
+                      setGameMode('singleplayer')
+                    }}>
+                      Middels
+                    </button>
+                    <button onClick={() => {
+                      setAiDifficulty('hard')
+                      setGameMode('singleplayer')
+                    }}>
+                      Vanskelig
+                    </button>
+                  </div>
 
                   <button onClick={() => setGameMode('friend')}>
                     Play with friend
                   </button>
                 </div>
               ) : (
-                <Spill gameMode={gameMode} />
+                <Spill gameMode={gameMode} aiDifficulty={aiDifficulty} />
               )}
             </div>
           </div>
