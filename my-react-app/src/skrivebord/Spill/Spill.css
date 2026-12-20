@@ -2,10 +2,6 @@
   box-sizing: border-box;
 }
 
-body {
-  margin: 20px auto;
-}
-
 .spill {
   width: 100%;
 }

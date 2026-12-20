@@ -18,6 +18,33 @@ function Skrivebord() {
   const [gameFullscreen, setGameFullscreen] = useState(false)
   const [wallpaper, setWallpaper] = useState('/lisWallpaper.webp')
 
+  useEffect(() => {
+    const updateVisibleViewport = () => {
+      const viewport = window.visualViewport
+      document.documentElement.style.setProperty(
+        '--app-visible-height',
+        `${viewport?.height ?? window.innerHeight}px`
+      )
+      document.documentElement.style.setProperty(
+        '--app-visible-width',
+        `${viewport?.width ?? window.innerWidth}px`
+      )
+    }
+
+    updateVisibleViewport()
+    window.visualViewport?.addEventListener('resize', updateVisibleViewport)
+    window.visualViewport?.addEventListener('scroll', updateVisibleViewport)
+    window.addEventListener('resize', updateVisibleViewport)
+
+    return () => {
+      window.visualViewport?.removeEventListener('resize', updateVisibleViewport)
+      window.visualViewport?.removeEventListener('scroll', updateVisibleViewport)
+      window.removeEventListener('resize', updateVisibleViewport)
+      document.documentElement.style.removeProperty('--app-visible-height')
+      document.documentElement.style.removeProperty('--app-visible-width')
+    }
+  }, [])
+
   const wallpapers = [
     { name: 'Lofi room', src: '/lisWallpaper.webp' },
     { name: 'Wallpaper 2', src: '/wallpaper2.jpeg' },

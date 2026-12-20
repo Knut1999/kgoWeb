@@ -13,8 +13,8 @@ body {
    ========================= */
 
 .monitor {
-  width: 100vw;
-  height: 100vh;
+  width: var(--app-visible-width, 100vw);
+  height: var(--app-visible-height, 100dvh);
   padding: 35px;
 
   background: #666;
@@ -207,6 +207,8 @@ body {
   right: 0;
 
   height: 48px;
+  height: calc(48px + env(safe-area-inset-bottom, 0px));
+  padding-bottom: env(safe-area-inset-bottom, 0px);
 
   background: #c0c0c0;
 
@@ -718,6 +720,7 @@ body {
 
   .monitor {
     height: 100vh;
+    height: 100svh;
     height: 100dvh;
     padding: 4px;
   }
@@ -731,9 +734,15 @@ body {
   }
 
   .taskbar {
-    bottom: 48px;
+    bottom: 0;
     height: 56px;
-    box-shadow: 0 48px 0 #c0c0c0;
+    height: calc(56px + env(safe-area-inset-bottom, 0px));
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    box-shadow: none;
+  }
+
+  .start-menu {
+    bottom: calc(56px + env(safe-area-inset-bottom, 0px));
   }
 
   .start-button {
@@ -808,6 +817,7 @@ body {
 @media (min-width: 601px) and (max-width: 1024px) {
   .monitor {
     height: 100vh;
+    height: 100svh;
     height: 100dvh;
     padding: 12px;
   }
@@ -889,6 +899,8 @@ body {
   .taskbar {
     bottom: 0;
     height: 48px;
+    height: calc(48px + env(safe-area-inset-bottom, 0px));
+    padding-bottom: env(safe-area-inset-bottom, 0px);
     box-shadow: none;
   }
 
